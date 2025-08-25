@@ -138,12 +138,6 @@ npm test
 
 MIT License - see LICENSE file for details.
 
-## Contact
-
-Built by [Your Name] - [Your Email]  
-Portfolio: [Your Portfolio URL]  
-LinkedIn: [Your LinkedIn Profile]
-
 ---
 
 *This project demonstrates full-stack web development skills, real-time web technologies, geospatial data handling, and modern UI/UX design principles.*
