@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart City Alert Board</title>
+    <meta name="description" content="Report and track city issues in real-time with interactive mapping">
+    
+    <!-- Leaflet CSS for maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-city"></i>
+                    <h1>Smart City Alert Board</h1>
+                </div>
+                <nav class="nav">
+                    <button class="nav-btn active" data-section="dashboard">
+                        <i class="fas fa-chart-bar"></i>
+                        Dashboard
+                    </button>
+                    <button class="nav-btn" data-section="map">
+                        <i class="fas fa-map"></i>
+                        Live Map
+                    </button>
+                    <button class="nav-btn" data-section="report">
+                        <i class="fas fa-plus-circle"></i>
+                        Report Issue
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="container">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-bar"></i> Dashboard</h2>
+                    <div class="status-indicator">
+                        <span class="status-dot" id="connectionStatus"></span>
+                        <span id="connectionText">Connecting...</span>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalAlerts">Loading...</h3>
+                            <p>Total Alerts</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="openAlerts">Loading...</h3>
+                            <p>Open Issues</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="resolvedAlerts">Loading...</h3>
+                            <p>Resolved</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="recentAlerts">Loading...</h3>
+                            <p>This Week</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Alerts -->
+                <div class="recent-alerts">
+                    <h3><i class="fas fa-history"></i> Recent Alerts</h3>
+                    <div id="recentAlertsList" class="alerts-list">
+                        <div class="loading">Loading recent alerts...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Map Section -->
+        <section id="map" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2><i class="fas fa-map"></i> Live Alert Map</h2>
+                    <div class="map-controls">
+                        <select id="alertFilter" class="filter-select">
+                            <option value="">All Types</option>
+                            <option value="pothole">Potholes</option>
+                            <option value="outage">Power Outages</option>
+                            <option value="flooding">Flooding</option>
+                            <option value="streetlight">Street Lights</option>
+                            <option value="traffic">Traffic Issues</option>
+                            <option value="vandalism">Vandalism</option>
+                            <option value="waste">Waste Management</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <select id="statusFilter" class="filter-select">
+                            <option value="">All Status</option>
+                            <option value="open">Open</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="resolved">Resolved</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="mapContainer" class="map-container">
+                    <div class="map-loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Loading map...
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Report Section -->
+        <section id="report" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2><i class="fas fa-plus-circle"></i> Report New Issue</h2>
+                    <p>Help make your city better by reporting issues</p>
+                </div>
+
+                <form id="reportForm" class="report-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reportTitle">
+                                <i class="fas fa-heading"></i>
+                                Issue Title *
+                            </label>
+                            <input type="text" id="reportTitle" required maxlength="100" 
+                                   placeholder="Brief description of the issue">
+                        </div>
+                        <div class="form-group">
+                            <label for="reportType">
+                                <i class="fas fa-tags"></i>
+                                Issue Type *
+                            </label>
+                            <select id="reportType" required>
+                                <option value="">Select issue type</option>
+                                <option value="pothole">Pothole</option>
+                                <option value="outage">Power Outage</option>
+                                <option value="flooding">Flooding</option>
+                                <option value="streetlight">Street Light Issue</option>
+                                <option value="traffic">Traffic Problem</option>
+                                <option value="vandalism">Vandalism</option>
+                                <option value="waste">Waste Management</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reportDescription">
+                            <i class="fas fa-align-left"></i>
+                            Description *
+                        </label>
+                        <textarea id="reportDescription" required maxlength="500" rows="4"
+                                  placeholder="Provide detailed information about the issue"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reportAddress">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Address *
+                        </label>
+                        <div class="address-input-container">
+                            <input type="text" id="reportAddress" required 
+                                   placeholder="Street address or landmark (start typing for suggestions)">
+                        </div>
+                        <button type="button" id="useCurrentLocation" class="location-btn">
+                            <i class="fas fa-crosshairs"></i>
+                            Use Current Location
+                        </button>
+                    </div>
+
+                    <div id="locationMap" class="location-map hidden">
+                        <p>Click on the map to set the exact location:</p>
+                        <div id="reportMapContainer"></div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reporterName">
+                                <i class="fas fa-user"></i>
+                                Your Name *
+                            </label>
+                            <input type="text" id="reporterName" required 
+                                   placeholder="Full name">
+                        </div>
+                        <div class="form-group">
+                            <label for="reporterEmail">
+                                <i class="fas fa-envelope"></i>
+                                Email *
+                            </label>
+                            <input type="email" id="reporterEmail" required 
+                                   placeholder="email@example.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reporterPhone">
+                            <i class="fas fa-phone"></i>
+                            Phone (Optional)
+                        </label>
+                        <input type="tel" id="reporterPhone" 
+                               placeholder="Phone number">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" id="resetForm" class="btn btn-secondary">
+                            <i class="fas fa-undo"></i>
+                            Reset
+                        </button>
+                        <button type="submit" id="submitReport" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i>
+                            Submit Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Alert Modal -->
+    <div id="alertModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Alert Details</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="modalContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">Close</button>
+                <button id="voteAlert" class="btn btn-primary">
+                    <i class="fas fa-thumbs-up"></i>
+                    Vote (+1)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/report.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart City Alert Board - Auto Test Creator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        
+        .alert-item {
+            padding: 12px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            border-radius: 4px;
+        }
+        
+        .alert-title {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 4px;
+        }
+        
+        .alert-details {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 0 10px;
+            transition: all 0.2s ease;
+        }
+        
+        .btn:hover {
+            background: #0056b3;
+            transform: translateY(-1px);
+        }
+        
+        .btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #007bff, #28a745);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .instructions {
+            background: #e8f4f8;
+            border: 1px solid #bee5eb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏙️ Smart City Alert Board</h1>
+            <h2>🧪 Automated Test Data Creator</h2>
+            <p>This tool will create test alerts to demonstrate the live map descriptions feature</p>
+        </div>
+
+        <div id="status" class="status info">
+            ℹ️ Ready to create test alerts. Click the button below to start.
+        </div>
+
+        <div class="progress">
+            <div id="progressBar" class="progress-bar"></div>
+        </div>
+
+        <div class="controls">
+            <button id="createAlertsBtn" class="btn">🚀 Create Test Alerts</button>
+            <button id="viewMapBtn" class="btn" onclick="window.open('/', '_blank')">🗺️ View Live Map</button>
+        </div>
+
+        <div id="alertsList"></div>
+
+        <div class="instructions">
+            <h3>📋 How to Test the Live Map Descriptions:</h3>
+            <ol>
+                <li><strong>Create Alerts:</strong> Click "Create Test Alerts" to generate sample data</li>
+                <li><strong>Open Map:</strong> Click "View Live Map" or go to <a href="/" target="_blank">http://localhost:3000</a></li>
+                <li><strong>Navigate:</strong> Click on "Live Map" in the navigation</li>
+                <li><strong>View Markers:</strong> You should see colored markers on the Delhi map</li>
+                <li><strong>Click Markers:</strong> Click any marker to see the enhanced popup with:
+                    <ul>
+                        <li>Rich descriptions with expandable text</li>
+                        <li>Interactive buttons (Vote, Directions, Share)</li>
+                        <li>Visual metrics (Type, Priority, Urgency)</li>
+                        <li>Community engagement info</li>
+                    </ul>
+                </li>
+                <li><strong>Test Features:</strong> Try voting, sharing, and getting directions</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Test alerts data
+        const testAlerts = [
+            {
+                title: "Critical Pothole - Main Street",
+                description: "Large deep pothole causing severe traffic disruption and vehicle damage. Water logging during rains creates additional safety hazards. Multiple residents report near-miss accidents and property damage. Immediate repair needed to prevent serious injuries.",
+                type: "pothole",
+                location: {
+                    type: "Point",
+                    coordinates: [77.2090, 28.6139]
+                },
+                address: "Connaught Place, Central Delhi, New Delhi, Delhi 110001, India",
+                reportedBy: {
+                    name: "Rajesh Kumar",
+                    email: "rajesh.kumar@example.com",
+                    phone: "9876543210"
+                }
+            },
+            {
+                title: "Street Light Safety Risk",
+                description: "Street light completely non-functional for 3 days. Creates dangerous conditions for pedestrians and cyclists during nighttime hours. Dark area becomes haven for antisocial activities. Urgent repair needed for community safety.",
+                type: "streetlight",
+                location: {
+                    type: "Point", 
+                    coordinates: [77.2150, 28.6180]
+                },
+                address: "Janpath Road, Central Delhi, New Delhi, Delhi 110001, India",
+                reportedBy: {
+                    name: "Priya Sharma",
+                    email: "priya.sharma@example.com",
+                    phone: "9876543211"
+                }
+            },
+            {
+                title: "Water Pipe Burst Emergency", 
+                description: "Major water main burst causing severe flooding and traffic disruption. Heavy vehicles cannot pass through flooded section. Water supply cut off to nearby residential and commercial buildings. Emergency repair team needed immediately.",
+                type: "outage",
+                location: {
+                    type: "Point",
+                    coordinates: [77.2030, 28.6100] 
+                },
+                address: "Raj Path, Central Secretariat, New Delhi, Delhi 110001, India",
+                reportedBy: {
+                    name: "Amit Patel", 
+                    email: "amit.patel@example.com",
+                    phone: "9876543212"
+                }
+            },
+            {
+                title: "Illegal Dumping Health Hazard",
+                description: "Massive pile of construction and household waste dumped illegally on public land. Completely blocking pedestrian access and creating serious health and environmental hazards. Foul odor affecting local businesses and residents. Immediate waste management action required.",
+                type: "waste",
+                location: {
+                    type: "Point",
+                    coordinates: [77.2200, 28.6250]
+                },
+                address: "Karol Bagh Market Area, New Delhi, Delhi 110005, India", 
+                reportedBy: {
+                    name: "Sunita Devi",
+                    email: "sunita.devi@example.com", 
+                    phone: "9876543213"
+                }
+            },
+            {
+                title: "Traffic Signal Malfunction",
+                description: "Traffic control system at major intersection has been completely malfunctioning for 48 hours. Causing severe traffic congestion and safety risks. Multiple minor fender-bender accidents reported. Police traffic control urgently needed.",
+                type: "traffic",
+                location: {
+                    type: "Point", 
+                    coordinates: [77.2280, 28.6300]
+                },
+                address: "Main Bazaar, Paharganj, New Delhi, Delhi 110055, India",
+                reportedBy: {
+                    name: "Vikram Singh",
+                    email: "vikram.singh@example.com",
+                    phone: "9876543214"
+                }
+            }
+        ];
+
+        let createdCount = 0;
+        let totalAlerts = testAlerts.length;
+
+        function updateStatus(message, type = 'info') {
+            const statusEl = document.getElementById('status');
+            statusEl.className = `status ${type}`;
+            statusEl.innerHTML = message;
+        }
+
+        function updateProgress(current, total) {
+            const progressBar = document.getElementById('progressBar');
+            const percentage = (current / total) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        function addAlertToList(alert, success = true, errorMsg = '') {
+            const listEl = document.getElementById('alertsList');
+            const alertEl = document.createElement('div');
+            alertEl.className = 'alert-item';
+            
+            if (success) {
+                alertEl.innerHTML = `
+                    <div class="alert-title">✅ ${alert.title}</div>
+                    <div class="alert-details">
+                        📍 ${alert.address}<br>
+                        🏷️ Type: ${alert.type} | 👤 Reporter: ${alert.reportedBy.name}
+                    </div>
+                `;
+            } else {
+                alertEl.innerHTML = `
+                    <div class="alert-title">❌ Failed: ${alert.title}</div>
+                    <div class="alert-details">Error: ${errorMsg}</div>
+                `;
+                alertEl.style.borderLeftColor = '#dc3545';
+            }
+            
+            listEl.appendChild(alertEl);
+        }
+
+        async function createAlert(alertData) {
+            try {
+                const response = await fetch('/api/alerts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(alertData)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    return { success: true, data: result };
+                } else {
+                    const error = await response.json();
+                    return { success: false, error: error.error || 'Unknown error' };
+                }
+            } catch (error) {
+                return { success: false, error: error.message };
+            }
+        }
+
+        async function createAllAlerts() {
+            const btn = document.getElementById('createAlertsBtn');
+            btn.disabled = true;
+            btn.textContent = 'Creating Alerts...';
+
+            updateStatus('🚀 Starting alert creation process...', 'info');
+            createdCount = 0;
+
+            // Clear previous results
+            document.getElementById('alertsList').innerHTML = '';
+
+            for (let i = 0; i < testAlerts.length; i++) {
+                const alert = testAlerts[i];
+                updateStatus(`📝 Creating alert ${i + 1}/${totalAlerts}: "${alert.title}"`, 'info');
+                updateProgress(i, totalAlerts);
+
+                const result = await createAlert(alert);
+                
+                if (result.success) {
+                    createdCount++;
+                    addAlertToList(alert, true);
+                } else {
+                    addAlertToList(alert, false, result.error);
+                }
+
+                // Small delay between requests
+                if (i < testAlerts.length - 1) {
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                }
+            }
+
+            updateProgress(totalAlerts, totalAlerts);
+
+            if (createdCount === totalAlerts) {
+                updateStatus(`🎉 SUCCESS! Created all ${createdCount} test alerts. Click "View Live Map" to see them!`, 'success');
+            } else if (createdCount > 0) {
+                updateStatus(`⚠️ PARTIAL SUCCESS! Created ${createdCount}/${totalAlerts} alerts. Check the map for available data.`, 'warning');
+            } else {
+                updateStatus(`❌ FAILED! Could not create any alerts. Please check if the server is running.`, 'error');
+            }
+
+            btn.disabled = false;
+            btn.textContent = '🔄 Create Test Alerts Again';
+        }
+
+        // Event listeners
+        document.getElementById('createAlertsBtn').addEventListener('click', createAllAlerts);
+
+        // Auto-detect server status on load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch('/api/alerts');
+                if (response.ok) {
+                    updateStatus('✅ Server is running and ready! Click "Create Test Alerts" to begin.', 'success');
+                } else {
+                    updateStatus('⚠️ Server responded but there might be issues. Try creating alerts anyway.', 'warning');
+                }
+            } catch (error) {
+                updateStatus('❌ Cannot connect to server. Make sure the application is running on localhost:3000', 'error');
+            }
+        });
+    </script>
+</body>
+</html>
